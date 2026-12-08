@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../../styles/Auth.css';
 import api from '../../api';
+import { useAuth } from '../../context/AuthContext';
 
 const PartnerLogin = () => {
   const [email, setEmail] = useState('');
@@ -9,6 +10,7 @@ const PartnerLogin = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,6 +30,7 @@ const PartnerLogin = () => {
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("userType", "partner");
+      loginUser(data.FoodPartner, 'partner');
       navigate("/create-food");
     } catch (err) {
       setError(

@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import '../../styles/Home.css'
 import api from '../../api'
 import { useCart } from '../../context/CartContext'
+import { useAuth } from '../../context/AuthContext'
 
 function normalizePartner(partner) {
   if (!partner) {
@@ -34,6 +35,7 @@ function normalizePartner(partner) {
 const Home = () => {
   const location = useLocation()
   const { addToCart, cartItems } = useCart()
+  const { currentUser, userRole, logout } = useAuth()
   const [foodItems, setFoodItems] = useState([])
   const [activeIndex, setActiveIndex] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
@@ -144,6 +146,22 @@ const Home = () => {
         <Link to="/" className="brand-mark">Zoreelo</Link>
         <div className="feed-status">
           {isLoading ? 'Finding fresh plates' : 'Taste feed'}
+        </div>
+        <div className="topbar-actions">
+          {currentUser ? (
+            <>
+              {userRole === 'partner' ? (
+                <Link to="/create-food" className="topbar-btn">Upload Reel</Link>
+              ) : (
+                <span className="topbar-username">Hi, {currentUser.Fullname || currentUser.name || 'User'}</span>
+              )}
+              <button onClick={logout} className="topbar-btn" type="button">Logout</button>
+            </>
+          ) : (
+            <>
+              <Link to="/user/login" className="topbar-btn">Login</Link>
+            </>
+          )}
         </div>
       </div>
 

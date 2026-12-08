@@ -1,14 +1,16 @@
-import React  from 'react'
+import React from 'react'
 import './App.css'
 import Approutes from './routes/Approutes'
 import { CartProvider } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
 
 function App() {
-
-  return(
-    <CartProvider>
-      <Approutes />
-    </CartProvider>
+  return (
+    <AuthProvider>
+      <CartProvider>
+        <Approutes />
+      </CartProvider>
+    </AuthProvider>
   )
 }
 

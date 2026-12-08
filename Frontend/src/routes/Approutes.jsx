@@ -8,6 +8,7 @@ import Home from '../pages/general/Home';
 import CreateFood from '../pages/general/CreateFood'
 import PartnerStore from '../pages/general/PartnerStore'
 import CartDrawer from '../components/CartDrawer'
+import ProtectedRoute from '../components/ProtectedRoute'
 
 const Approutes = () => {
   return (
@@ -19,7 +20,11 @@ const Approutes = () => {
         <Route path='/food-partner/register' element={<PartnerRegister />} />
         <Route path='/food-partner/login' element={<PartnerLogin />} />
         <Route path='/' element ={<Home/>}></Route>
-        <Route path='/create-food' element ={<CreateFood/>}></Route>
+        <Route path='/create-food' element ={
+          <ProtectedRoute allowedRole="partner">
+            <CreateFood />
+          </ProtectedRoute>
+        }></Route>
         <Route path='/store/:partnerId' element ={<PartnerStore/>}></Route>
       </Routes>
     </Router>

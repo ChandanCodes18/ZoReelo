@@ -1,9 +1,11 @@
 import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import "../../styles/Auth.css";
 import api from "../../api";
 
 const UserLogin = () => {
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,10 +19,7 @@ const UserLogin = () => {
         password
       })
 
-      const data = response.data;
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userType', 'user');
-      // console.log('Login success:', response.data);
+      loginUser(response.data.user, 'user');
       navigate('/');
     } catch(err) {
       console.error('Login error:', err.response?.data || err.message);

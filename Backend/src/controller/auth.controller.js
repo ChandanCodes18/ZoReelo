@@ -43,23 +43,25 @@ async function registerUSer(req, res) {
       Password: hashPass,
     });
 
-    const token = jwt.sign(
-      {
-        id: NewUSer._id,
-      },
-      process.env.JWT_SECRET,
-    );
+    const token = jwt.sign({
+      id: NewUSer._id,
+      role: 'user'
+    }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    })
 
     res.status(201).json({
       message: "User registered successfully",
-      token,
       user: {
         _id: NewUSer._id,
         Fullname: NewUSer.Fullname,
         Email: NewUSer.Email,
-      },
+      }
     });
   } catch (error) {
     console.error("Registration error:", error);
@@ -102,18 +104,20 @@ async function LoginUser(req, res) {
       });
     }
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      process.env.JWT_SECRET,
-    );
+    const token = jwt.sign({
+      id: user._id,
+      role: 'user'
+    }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    })
 
     res.status(200).json({
       message: "User logged in successfully",
-      token,
       user: {
         Email: user.Email,
         Fullname: user.Fullname,
@@ -195,14 +199,17 @@ async function registerFoodPartner(req, res) {
       CuisineType: partnerCuisineType,
     });
 
-    const token = jwt.sign(
-      {
-        id: FoodPartner._id,
-      },
-      process.env.JWT_SECRET,
-    );
+    const token = jwt.sign({
+      id: FoodPartner._id,
+      role: 'partner'
+    }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
 
     res.status(201).json({
       message: "Food Partner successfully registered",
@@ -257,14 +264,17 @@ async function loginFoodPartner(req, res) {
       });
     }
 
-    const token = jwt.sign(
-      {
-        id: user._id,
-      },
-      process.env.JWT_SECRET,
-    );
+    const token = jwt.sign({
+      id: user._id,
+      role: 'partner'
+    }, process.env.JWT_SECRET, { expiresIn: '7d' })
 
-    res.cookie("token", token, cookieOptions);
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    })
 
     res.status(200).json({
       message: "Food Partner successfully logged in",
@@ -277,7 +287,7 @@ async function loginFoodPartner(req, res) {
         PhoneNumber: user.Phone,
         Address: user.Address,
         CuisineType: user.CuisineType,
-      },
+      }
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -289,10 +299,35 @@ async function loginFoodPartner(req, res) {
 }
 
 function logoutFoodPartner(req, res) {
-  res.clearCookie("token", cookieOptions);
+  res.clearCookie("token");
   res.status(200).json({
     message: "The Food Partner is successfully logged out",
   });
+}
+
+async function getMe(req, res) {
+  const token = req.cookies.token;
+  if (!token) {
+    return res.status(200).json({ user: null, role: null });
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (decoded.role === 'partner') {
+      const partner = await foodPartnerModel.findById(decoded.id).select('-Password');
+      if (partner) {
+        return res.status(200).json({ user: partner, role: 'partner' });
+      }
+    } else {
+      const user = await usermodel.findById(decoded.id).select('-Password');
+      if (user) {
+        return res.status(200).json({ user, role: 'user' });
+      }
+    }
+    return res.status(200).json({ user: null, role: null });
+  } catch (err) {
+    return res.status(200).json({ user: null, role: null });
+  }
 }
 
 module.exports = {
@@ -302,4 +337,5 @@ module.exports = {
   registerFoodPartner,
   loginFoodPartner,
   logoutFoodPartner,
+  getMe
 };

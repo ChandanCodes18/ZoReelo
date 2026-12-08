@@ -11,14 +11,14 @@ const PartnerStore = () => {
   const [foodItems, setFoodItems] = useState([])
 
   useEffect(() => {
-    api.get('/api/food')
+    api.get(`/api/food?partnerId=${partnerId}`)
       .then((response) => {
         setFoodItems(response.data.foodItems || [])
       })
       .catch(() => {
         setFoodItems([])
       })
-  }, [])
+  }, [partnerId])
 
   const storeFoods = useMemo(() => {
     return foodItems.filter((item) => {

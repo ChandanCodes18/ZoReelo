@@ -3,6 +3,8 @@ const Userauth = require('../controller/auth.controller')
 
 const router = express.Router()
 
+router.get('/me', Userauth.getMe)
+
 router.post('/user/register',Userauth.registerUSer)
 router.post('/user/login',Userauth.LoginUser)
 router.get('/user/logout',Userauth.LogoutUser)

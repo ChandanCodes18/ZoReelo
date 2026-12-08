@@ -1,10 +1,11 @@
 // Create Server
 const express = require('express')
 const cookieParser = require('cookie-parser')
-const cors = require('cors');
+const cors = require('cors')
 
 const authroutes = require('./Routes/auth.routes')
 const foodroutes = require('./Routes/food.routes')
+const orderroutes = require('./Routes/order.routes')
 
 const app = express()
 
@@ -31,6 +32,6 @@ app.get('/',(req,res)=>{
 
 app.use('/api/auth',authroutes);
 app.use('/api/food',foodroutes);
+app.use('/api/orders',orderroutes);
 
 module.exports = app;
-

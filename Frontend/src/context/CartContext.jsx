@@ -60,6 +60,10 @@ export const CartProvider = ({ children }) => {
     setCartItems((currentItems) => currentItems.filter((item) => item.foodId !== foodId))
   }
 
+  const clearCart = () => {
+    setCartItems([])
+  }
+
   const cartCount = useMemo(
     () => cartItems.reduce((total, item) => total + item.quantity, 0),
     [cartItems],
@@ -80,6 +84,7 @@ export const CartProvider = ({ children }) => {
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
+    clearCart,
   }
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

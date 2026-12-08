@@ -1,10 +1,14 @@
 import React from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAuth } from '../context/AuthContext'
+import api from '../api'
 import '../styles/Home.css'
 
 const CartDrawer = () => {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { currentUser, userRole } = useAuth()
   const {
     cartItems,
     cartCount,
@@ -14,7 +18,40 @@ const CartDrawer = () => {
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
+    clearCart,
   } = useCart()
+
+  const handleCheckout = async () => {
+    if (!currentUser) {
+      alert('Please login as a customer to checkout!');
+      setIsCartOpen(false);
+      navigate('/user/login');
+      return;
+    }
+
+    if (userRole === 'partner') {
+      alert('Food Partners cannot place customer orders!');
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      alert('Your cart is empty!');
+      return;
+    }
+
+    try {
+      const response = await api.post('/api/orders', {
+        items: cartItems,
+        totalAmount: cartTotal
+      });
+      alert(response.data.message || 'Order placed successfully!');
+      clearCart();
+      setIsCartOpen(false);
+    } catch (error) {
+      console.error('Checkout error:', error);
+      alert(error.response?.data?.message || 'Failed to place order. Please try again.');
+    }
+  };
 
   const showCart = location.pathname === '/' || location.pathname.startsWith('/store/')
 
@@ -82,7 +119,7 @@ const CartDrawer = () => {
             <span>Total</span>
             <strong>Rs. {cartTotal}</strong>
           </div>
-          <button type="button">Checkout Soon</button>
+          <button type="button" onClick={handleCheckout}>Checkout Now</button>
         </div>
       </aside>
     </>

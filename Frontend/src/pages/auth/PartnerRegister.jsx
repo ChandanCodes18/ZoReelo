@@ -3,8 +3,11 @@ import { useNavigate, Link } from "react-router-dom";
 import "../../styles/Auth.css";
 import api from "../../api";
 
+import { useAuth } from "../../context/AuthContext";
+
 const PartnerRegister = () => {
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,6 +52,7 @@ const PartnerRegister = () => {
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("userType", "partner");
+      loginUser(data.FoodPartner, 'partner');
       navigate("/create-food");
     } catch (err) {
       setError(

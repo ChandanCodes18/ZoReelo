@@ -33,7 +33,10 @@ async function createFood(req,res){
 }
 
 async function getFoodItems(req,res){
-    const foodItems = await foodModel.find({}).populate("foodPartner")
+    const { partnerId } = req.query;
+    const filter = partnerId ? { foodPartner: partnerId } : {};
+    
+    const foodItems = await foodModel.find(filter).populate("foodPartner")
 
     res.status(200).json({
         message:"Food items fetched successfully !",

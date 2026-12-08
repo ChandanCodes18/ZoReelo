@@ -3,10 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import '../../styles/Auth.css';
 import api from '../../api';
 
+import { useAuth } from '../../context/AuthContext';
+
 const UserRegister = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,10 +32,7 @@ const UserRegister = () => {
       const response = await api.post('/api/auth/user/register', userData);
 
       const data = response.data;
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userType', 'user');
-      console.log('Registration success:', response.data);
-      console.log('Response status:', response.status);
+      loginUser(data.user, 'user');
       navigate('/');
     } catch(err) {
       console.error('Registration error:', err.response?.data || err.message);
